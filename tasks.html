@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task Checklist — AERCC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="tasks.css" />
+</head>
+
+<body>
+
+    <header class="topbar">
+        <a href="index.html" class="back-link">← Command</a>
+        <div class="topbar-center">
+            <span class="hotel-tag">GRAND PALACE HOTEL</span>
+            <span class="sep">·</span>
+            <span class="page-tag">STAFF TASK CHECKLIST</span>
+        </div>
+        <div class="topbar-right">
+            <div class="clock" id="clock">--:--:--</div>
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <svg class="sun-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2">
+                    <circle cx="12" cy="12" r="5" />
+                    <line x1="12" y1="1" x2="12" y2="3" />
+                    <line x1="12" y1="21" x2="12" y2="23" />
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                    <line x1="1" y1="12" x2="3" y2="12" />
+                    <line x1="21" y1="12" x2="23" y2="12" />
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                </svg>
+                <svg class="moon-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- LEFT: CREATE TASK -->
+        <aside class="create-panel">
+
+            <div class="create-form">
+                <h2 class="panel-title">Assign New Task</h2>
+
+                <div class="field-group">
+                    <label class="field-label">Description</label>
+                    <textarea id="taskDesc" class="field-textarea" rows="3" placeholder="Describe the task…"></textarea>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">Assigned Role</label>
+                    <select id="taskRole" class="field-select">
+                        <option value="Security">Security</option>
+                        <option value="Medical">Medical</option>
+                        <option value="Housekeeping">Housekeeping</option>
+                        <option value="Engineering">Engineering</option>
+                        <option value="Management">Management</option>
+                    </select>
+                </div>
+
+                <div class="field-row">
+                    <div class="field-group">
+                        <label class="field-label">Priority</label>
+                        <select id="taskPriority" class="field-select">
+                            <option value="critical">Critical</option>
+                            <option value="high">High</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">Floor</label>
+                        <select id="taskFloor" class="field-select">
+                            <option value="All">All</option>
+                            <option>1</option>
+                            <option>2</option>
+                            <option>3</option>
+                            <option>4</option>
+                            <option>5</option>
+                            <option>6</option>
+                            <option>7</option>
+                            <option>8</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">Due Time</label>
+                    <input type="time" id="taskDue" class="field-input" />
+                </div>
+
+                <button class="assign-btn" onclick="createTask()">
+                    + Assign Task
+                </button>
+            </div>
+
+            <!-- QUICK TEMPLATES -->
+            <div class="templates-section">
+                <h3 class="section-label">Quick Templates</h3>
+                <div class="template-list">
+                    <button class="tmpl-btn" onclick="loadTemplate('fire')">
+                        🔥 Fire Response
+                    </button>
+                    <button class="tmpl-btn" onclick="loadTemplate('medical')">
+                        🏥 Medical Response
+                    </button>
+                    <button class="tmpl-btn" onclick="loadTemplate('evacuation')">
+                        🚪 Full Evacuation
+                    </button>
+                    <button class="tmpl-btn" onclick="loadTemplate('security')">
+                        🛡️ Security Lockdown
+                    </button>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- RIGHT: KANBAN BOARD -->
+        <main class="board-area">
+
+            <div class="board-toolbar">
+                <div class="filter-row">
+                    <select id="filterRole" class="filter-select" onchange="applyFilters()">
+                        <option value="all">All Roles</option>
+                        <option value="Security">Security</option>
+                        <option value="Medical">Medical</option>
+                        <option value="Housekeeping">Housekeeping</option>
+                        <option value="Engineering">Engineering</option>
+                        <option value="Management">Management</option>
+                    </select>
+                    <select id="filterPriority" class="filter-select" onchange="applyFilters()">
+                        <option value="all">All Priorities</option>
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                <div class="progress-bar-wrap" id="progressWrap">
+                    <span class="progress-label" id="progressLabel">
+                        0 / 0 completed
+                    </span>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+                    </div>
+                    <span class="progress-pct" id="progressPct">0%</span>
+                </div>
+            </div>
+
+            <div class="kanban">
+
+                <div class="kanban-col">
+                    <div class="col-head">
+                        <span class="col-dot pending"></span>
+                        <span class="col-name">Pending</span>
+                        <span class="col-count" id="cnt-pending">0</span>
+                    </div>
+                    <div class="col-body" id="body-pending"></div>
+                </div>
+
+                <div class="kanban-col">
+                    <div class="col-head">
+                        <span class="col-dot inprogress"></span>
+                        <span class="col-name">In Progress</span>
+                        <span class="col-count" id="cnt-inprogress">0</span>
+                    </div>
+                    <div class="col-body" id="body-inprogress"></div>
+                </div>
+
+                <div class="kanban-col">
+                    <div class="col-head">
+                        <span class="col-dot completed"></span>
+                        <span class="col-name">Completed</span>
+                        <span class="col-count" id="cnt-completed">0</span>
+                    </div>
+                    <div class="col-body" id="body-completed"></div>
+                </div>
+
+            </div>
+        </main>
+
+    </div>
+
+    <script src="tasks.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+        content="Accelerated Emergency Response & Crisis Coordination Platform for Hospitality — Real-time incident management, staff dispatch, and guest safety monitoring." />
+    <title>AERCC — Hospitality Crisis Command</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <!-- Critical Alert Banner -->
+    <div id="alertBanner" class="alert-banner hidden">
+        <div class="alert-pulse-ring"></div>
+        <span class="alert-icon">⚠️</span>
+        <span id="alertText">CRITICAL EMERGENCY DECLARED — ALL STAFF TO STATIONS</span>
+        <button class="alert-dismiss" onclick="dismissAlert()">✕ Dismiss</button>
+    </div>
+
+    <div class="app-shell">
+        <!-- ───────────── SIDEBAR ───────────── -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">🏨</div>
+                    <div class="logo-text">
+                        <span class="logo-title">AERCC</span>
+                        <span class="logo-sub">Crisis Command</span>
+                    </div>
+                </div>
+                <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar">&#9776;</button>
+            </div>
+
+            <div class="status-badge">
+                <div class="status-dot" id="systemStatusDot"></div>
+                <span id="systemStatusText">System Online</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-section="dashboard" id="nav-dashboard">
+                    <span class="nav-icon">📊</span><span class="nav-label">Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-section="incidents" id="nav-incidents">
+                    <span class="nav-icon">🚨</span><span class="nav-label">Incident Feed</span>
+                    <span class="nav-badge" id="incidentBadge">3</span>
+                </a>
+                <a href="#" class="nav-item" data-section="floormap" id="nav-floormap">
+                    <span class="nav-icon">🗺️</span><span class="nav-label">Floor Map</span>
+                </a>
+                <a href="#" class="nav-item" data-section="staff" id="nav-staff">
+                    <span class="nav-icon">👤</span><span class="nav-label">Staff &amp; Dispatch</span>
+                </a>
+                <a href="#" class="nav-item" data-section="guests" id="nav-guests">
+                    <span class="nav-icon">🛎️</span><span class="nav-label">Guest Safety</span>
+                </a>
+                <a href="#" class="nav-item" data-section="comms" id="nav-comms">
+                    <span class="nav-icon">📡</span><span class="nav-label">Communications</span>
+                </a>
+                <a href="#" class="nav-item" data-section="analytics" id="nav-analytics">
+                    <span class="nav-icon">📈</span><span class="nav-label">Analytics</span>
+                </a>
+                <a href="#" class="nav-item" data-section="audit" id="nav-audit">
+                    <span class="nav-icon">📋</span><span class="nav-label">Audit Log</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="btn-emergency" id="emergencyBtn" onclick="declareEmergency()">
+                    <span>🆘</span> Declare Emergency
+                </button>
+                <div class="hotel-info">
+                    <span class="hotel-name">Grand Palace Hotel</span>
+                    <span class="hotel-meta">432 rooms · 8 floors · 147 staff</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ───────────── MAIN CONTENT ───────────── -->
+        <main class="main-content" id="mainContent">
+
+            <!-- TOP BAR -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+                    <div class="page-title" id="pageTitle">
+                        <h1>Command Dashboard</h1>
+                        <span class="breadcrumb">Live Overview · Updated <span id="lastUpdated">just now</span></span>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="search-bar">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="globalSearch" placeholder="Search rooms, staff, incidents…" />
+                    </div>
+                    <div class="topbar-actions">
+                        <button class="icon-btn" title="Notifications" id="notifBtn">
+                            🔔
+                            <span class="notif-dot"></span>
+                        </button>
+                        <div class="clock-display" id="clockDisplay">--:--:--</div>
+                        <div class="user-avatar">AD</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ══════════ SECTION: DASHBOARD ══════════ -->
+            <section class="section active" id="section-dashboard">
+
+                <!-- KPI Cards -->
+                <div class="kpi-grid">
+                    <div class="kpi-card kpi-critical">
+                        <div class="kpi-icon">🚨</div>
+                        <div class="kpi-body">
+                            <span class="kpi-label">Active Incidents</span>
+                            <span class="kpi-value" id="kpiIncidents">0</span>
+                            <span class="kpi-trend up">▲ 2 this hour</span>
+                        </div>
+                        <div class="kpi-sparkline" id="spark1"></div>
+                    </div>
+                    <div class="kpi-card kpi-amber">
+                        <div class="kpi-icon">🏃</div>
+                        <div class="kpi-body">
+                            <span class="kpi-label">Guests Evacuated</span>
+                            <span class="kpi-vaalue" id="kpiEvacuated">0</span>
+                            <span class="kpi-trend neutral">↔ Ongoing</span>
+                        </div>
+                        <div class="kpi-sparkline" id="spark2"></div>
+                    </div>
+                    <div class="kpi-card kpi-teal">
+                        <div class="kpi-icon">👮</div>
+                        <div class="kpi-body">
+                            <span class="kpi-label">Staff Deployed</span>
+                            <span class="kpi-value" id="kpiStaff">0</span>
+                            <span class="kpi-trend up">▲ 12 dispatched</span>
+                        </div>
+                        <div class="kpi-sparkline" id="spark3"></div>
+                    </div>
+                    <div class="kpi-card kpi-green">
+                        <div class="kpi-icon">⏱️</div>
+                        <div class="kpi-body">
+                            <span class="kpi-label">Avg Response Time</span>
+                            <span class="kpi-value" id="kpiResponse">0<small>s</small></span>
+                            <span class="kpi-trend down">▼ 18% faster</span>
+                        </div>
+                        <div class="kpi-sparkline" id="spark4"></div>
+                    </div>
+                </div>
+
+                <!-- Dual Row: Incident feed preview + Zone Status -->
+                <div class="dashboard-grid">
+                    <!-- Recent Incidents -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h2>Recent Incidents</h2>
+                            <button class="link-btn" onclick="navigateTo('incidents')">View All →</button>
+                        </div>
+                        <div class="incident-mini-list" id="incidentMiniList"></div>
+                    </div>
+
+                    <!-- Zone Status -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h2>Zone Alert Status</h2>
+                            <span class="live-tag">● LIVE</span>
+                        </div>
+                        <div class="zone-list" id="zoneList"></div>
+                    </div>
+                </div>
+
+                <!-- Response Timeline -->
+                <div class="glass-card full-card">
+                    <div class="card-header">
+                        <h2>Response Activity Timeline</h2>
+                        <div class="chart-controls">
+                            <button class="chip active" id="chartHour" onclick="switchChart('hour')">Last Hour</button>
+                            <button class="chip" id="chartDay" onclick="switchChart('day')">Today</button>
+                            <button class="chip" id="chartWeek" onclick="switchChart('week')">This Week</button>
+                        </div>
+                    </div>
+                    <canvas id="timelineChart" height="80"></canvas>
+                </div>
+
+            </section>
+
+            <!-- ══════════ SECTION: INCIDENTS ══════════ -->
+            <section class="section" id="section-incidents">
+                <div class="section-toolbar">
+                    <div class="filter-group">
+                        <select id="incidentFilter" class="filter-select" onchange="filterIncidents()">
+                            <option value="all">All Severities</option>
+                            <option value="critical">Critical</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                        <select id="incidentTypeFilter" class="filter-select" onchange="filterIncidents()">
+                            <option value="all">All Types</option>
+                            <option value="fire">Fire</option>
+                            <option value="medical">Medical</option>
+                            <option value="security">Security</option>
+                            <option value="structural">Structural</option>
+                            <option value="utility">Utility</option>
+                        </select>
+                    </div>
+                    <button class="btn-primary" onclick="openNewIncidentModal()">+ Report Incident</button>
+                </div>
+                <div class="incident-feed" id="incidentFeed"></div>
+            </section>
+
+            <!-- ══════════ SECTION: FLOOR MAP ══════════ -->
+            <section class="section" id="section-floormap">
+                <div class="floormap-layout">
+                    <div class="glass-card floormap-container">
+                        <div class="card-header">
+                            <h2>Hotel Floor Map</h2>
+                            <div class="floor-selector" id="floorSelector"></div>
+                        </div>
+                        <div class="svg-map-wrapper">
+                            <svg id="hotelMap" viewBox="0 0 700 420" xmlns="http://www.w3.org/2000/svg"></svg>
+                        </div>
+                        <div class="map-legend">
+                            <span class="legend-item"><span class="legend-dot fire"></span> Fire Alert</span>
+                            <span class="legend-item"><span class="legend-dot medical"></span> Medical</span>
+                            <span class="legend-item"><span class="legend-dot security"></span> Security</span>
+                            <span class="legend-item"><span class="legend-dot clear"></span> Clear</span>
+                        </div>
+                    </div>
+                    <div class="glass-card map-info-panel">
+                        <div class="card-header">
+                            <h2>Zone Detail</h2>
+                        </div>
+                        <div id="zoneDetailPanel">
+                            <p class="muted-text">Click a zone on the map to view details.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ══════════ SECTION: STAFF ══════════ -->
+            <section class="section" id="section-staff">
+                <div class="section-toolbar">
+                    <div class="filter-group">
+                        <select id="staffRoleFilter" class="filter-select" onchange="filterStaff()">
+                            <option value="all">All Roles</option>
+                            <option value="security">Security</option>
+                            <option value="medical">Medical</option>
+                            <option value="housekeeping">Housekeeping</option>
+                            <option value="management">Management</option>
+                            <option value="engineering">Engineering</option>
+                        </select>
+                        <select id="staffStatusFilter" class="filter-select" onchange="filterStaff()">
+                            <option value="all">All Status</option>
+                            <option value="available">Available</option>
+                            <option value="deployed">Deployed</option>
+                            <option value="offduty">Off Duty</option>
+                        </select>
+                    </div>
+                    <span class="count-label" id="staffCountLabel">Loading…</span>
+                </div>
+                <div class="staff-grid" id="staffGrid"></div>
+            </section>
+
+            <!-- ══════════ SECTION: GUESTS ══════════ -->
+            <section class="section" id="section-guests">
+                <div class="section-toolbar">
+                    <div class="filter-group">
+                        <select id="guestFloorFilter" class="filter-select" onchange="filterGuests()">
+                            <option value="all">All Floors</option>
+                            <option value="1">Floor 1</option>
+                            <option value="2">Floor 2</option>
+                            <option value="3">Floor 3</option>
+                            <option value="4">Floor 4</option>
+                            <option value="5">Floor 5</option>
+                            <option value="6">Floor 6</option>
+                            <option value="7">Floor 7</option>
+                            <option value="8">Floor 8</option>
+                        </select>
+                        <select id="guestStatusFilter" class="filter-select" onchange="filterGuests()">
+                            <option value="all">All Status</option>
+                            <option value="safe">Safe</option>
+                            <option value="evacuated">Evacuated</option>
+                            <option value="checkedin">Checked In</option>
+                            <option value="unaccounted">Unaccounted</option>
+                        </select>
+                    </div>
+                    <div class="guest-summary-pills" id="guestSummaryPills"></div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table" id="guestTable">
+                        <thead>
+                            <tr>
+                                <th>Room</th>
+                                <th>Guest Name</th>
+                                <th>Floor</th>
+                                <th>Check-in</th>
+                                <th>Status</th>
+                                <th>Special Needs</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="guestTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ══════════ SECTION: COMMS ══════════ -->
+            <section class="section" id="section-comms">
+                <div class="comms-layout">
+                    <!-- Radio Log -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h2>📡 Radio Communications Log</h2>
+                            <span class="live-tag">● LIVE</span>
+                        </div>
+                        <div class="radio-log" id="radioLog"></div>
+                        <div class="radio-input-bar">
+                            <select id="radioChannel" class="filter-select small">
+                                <option>CH-1 Security</option>
+                                <option>CH-2 Medical</option>
+                                <option>CH-3 Management</option>
+                                <option>CH-4 Engineering</option>
+                            </select>
+                            <input type="text" id="radioMessage" placeholder="Type message and press Enter…"
+                                onkeydown="sendRadioMessage(event)" />
+                            <button class="btn-primary small" onclick="sendRadioMessage({key:'Enter'})">Send</button>
+                        </div>
+                    </div>
+
+                    <!-- Broadcast -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h2>📢 Emergency Broadcast</h2>
+                        </div>
+                        <div class="broadcast-panel">
+                            <div class="form-group">
+                                <label class="form-label">Target Audience</label>
+                                <div class="checkbox-group">
+                                    <label class="cb-label"><input type="checkbox" checked id="cbAllStaff" /> All
+                                        Staff</label>
+                                    <label class="cb-label"><input type="checkbox" id="cbGuests" /> All Guests</label>
+                                    <label class="cb-label"><input type="checkbox" id="cbSecurity" /> Security
+                                        Team</label>
+                                    <label class="cb-label"><input type="checkbox" id="cbMedical" /> Medical
+                                        Team</label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Priority Level</label>
+                                <select class="filter-select" id="broadcastPriority">
+                                    <option value="critical">🔴 Critical</option>
+                                    <option value="high">🟠 High</option>
+                                    <option value="medium" selected>🟡 Medium</option>
+                                    <option value="low">🟢 Low</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Message</label>
+                                <textarea id="broadcastMsg" rows="4" placeholder="Type emergency broadcast message…"
+                                    class="textarea"></textarea>
+                            </div>
+                            <button class="btn-broadcast" onclick="sendBroadcast()">📢 Send Broadcast</button>
+                            <div class="broadcast-history" id="broadcastHistory"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ══════════ SECTION: ANALYTICS ══════════ -->
+            <section class="section" id="section-analytics">
+                <div class="analytics-grid">
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h2>Incidents by Type</h2>
+                        </div>
+                        <canvas id="typeChart" height="180"></canvas>
+                    </div>
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h2>Response Time Trend</h2>
+                        </div>
+                        <canvas id="responseChart" height="180"></canvas>
+                    </div>
+                    <div class="glass-card full-card">
+                        <div class="card-header">
+                            <h2>Incident Heatmap by Floor &amp; Hour</h2>
+                        </div>
+                        <div class="heatmap-container" id="heatmapContainer"></div>
+                    </div>
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h2>Staff Performance</h2>
+                        </div>
+                        <canvas id="staffChart" height="180"></canvas>
+                    </div>
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h2>Resolution Rate</h2>
+                        </div>
+                        <div class="donut-wrapper">
+                            <canvas id="donutChart" height="180"></canvas>
+                            <div class="donut-center" id="donutCenter">87%</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ══════════ SECTION: AUDIT LOG ══════════ -->
+            <section class="section" id="section-audit">
+                <div class="section-toolbar">
+                    <div class="filter-group">
+                        <input type="text" id="auditSearch" class="filter-input" placeholder="Search audit entries…"
+                            oninput="filterAudit()" />
+                        <select id="auditTypeFilter" class="filter-select" onchange="filterAudit()">
+                            <option value="all">All Events</option>
+                            <option value="incident">Incidents</option>
+                            <option value="dispatch">Dispatch</option>
+                            <option value="comms">Communications</option>
+                            <option value="system">System</option>
+                        </select>
+                    </div>
+                    <button class="btn-primary" onclick="exportAuditLog()">⬇ Export CSV</button>
+                </div>
+                <div class="glass-card full-card">
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Event Type</th>
+                                    <th>Actor</th>
+                                    <th>Description</th>
+                                    <th>Outcome</th>
+                                </tr>
+                            </thead>
+                            <tbody id="auditTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ───── MODAL: New Incident ───── -->
+    <div class="modal-overlay" id="incidentModal" onclick="closeModal(event)">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>🚨 Report New Incident</h2>
+                <button class="modal-close" onclick="closeNewIncidentModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Incident Type</label>
+                    <select class="filter-select full" id="newIncidentType">
+                        <option>Fire</option>
+                        <option>Medical</option>
+                        <option>Security</option>
+                        <option>Structural</option>
+                        <option>Utility</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Floor</label>
+                        <select class="filter-select full" id="newIncidentFloor">
+                            <option>1</option>
+                            <option>2</option>
+                            <option>3</option>
+                            <option>4</option>
+                            <option>5</option>
+                            <option>6</option>
+                            <option>7</option>
+                            <option>8</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Room / Zone</label>
+                        <input type="text" class="filter-input" id="newIncidentRoom" placeholder="e.g. 304 or Lobby" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Severity</label>
+                    <select class="filter-select full" id="newIncidentSeverity">
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea rows="3" class="textarea" id="newIncidentDesc"
+                        placeholder="Describe the situation…"></textarea>
+                </div>
+                <div class="form-row">
+                    <button class="btn-outline" onclick="closeNewIncidentModal()">Cancel</button>
+                    <button class="btn-primary" onclick="submitNewIncident()">Submit Incident</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ───── TOAST CONTAINER ───── -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Evacuation Map — AERCC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="evacuation.css" />
+</head>
+
+<body>
+
+    <header class="topbar">
+        <a href="index.html" class="back-link">← Command</a>
+        <div class="topbar-center">
+            <span class="hotel-tag">GRAND PALACE HOTEL</span>
+            <span class="sep">·</span>
+            <span class="page-tag">EVACUATION MAP</span>
+        </div>
+        <div class="topbar-right">
+            <div class="status-chip" id="statusChip">● ALL CLEAR</div>
+            <div class="clock" id="clock">--:--:--</div>
+            <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+                <svg class="sun-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2">
+                    <circle cx="12" cy="12" r="5" />
+                    <line x1="12" y1="1" x2="12" y2="3" />
+                    <line x1="12" y1="21" x2="12" y2="23" />
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                    <line x1="1" y1="12" x2="3" y2="12" />
+                    <line x1="21" y1="12" x2="23" y2="12" />
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                </svg>
+                <svg class="moon-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <div class="body-layout">
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="sidebar-section">
+                <span class="sidebar-label">Select Floor</span>
+                <div class="floor-list" id="floorList"></div>
+            </div>
+
+            <div class="sidebar-section">
+                <span class="sidebar-label">Map Legend</span>
+                <div class="legend">
+                    <div class="legend-row">
+                        <span class="leg-swatch clear"></span>Clear / Safe
+                    </div>
+                    <div class="legend-row">
+                        <span class="leg-swatch fire"></span>Fire Alert
+                    </div>
+                    <div class="legend-row">
+                        <span class="leg-swatch medical"></span>Medical Alert
+                    </div>
+                    <div class="legend-row">
+                        <span class="leg-swatch security"></span>Security Alert
+                    </div>
+                    <div class="legend-row">
+                        <span class="leg-swatch exit"></span>Emergency Exit
+                    </div>
+                    <div class="legend-row">
+                        <span class="leg-swatch assembly"></span>Assembly Point
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <span class="sidebar-label">Floor Summary</span>
+                <div class="floor-stats">
+                    <div class="fs-row">
+                        <span>Rooms</span>
+                        <span id="fsRooms">—</span>
+                    </div>
+                    <div class="fs-row">
+                        <span>Occupied</span>
+                        <span id="fsOccupied">—</span>
+                    </div>
+                    <div class="fs-row">
+                        <span>Active alerts</span>
+                        <span id="fsAlerts" class="alert-val">—</span>
+                    </div>
+                    <div class="fs-row">
+                        <span>Exit routes</span>
+                        <span id="fsExits">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <span class="sidebar-label">Display Options</span>
+                <label class="toggle-label">
+                    <input type="checkbox" id="showRoutes" checked onchange="redrawMap()" />
+                    Show evacuation routes
+                </label>
+                <label class="toggle-label">
+                    <input type="checkbox" id="showAlerts" checked onchange="redrawMap()" />
+                    Highlight alerts
+                </label>
+                <label class="toggle-label">
+                    <input type="checkbox" id="showNumbers" checked onchange="redrawMap()" />
+                    Show room numbers
+                </label>
+            </div>
+
+            <button class="print-btn" onclick="window.print()">
+                🖨 Print Floor Plan
+            </button>
+
+        </aside>
+
+        <!-- MAP AREA -->
+        <main class="map-area">
+            <div class="map-toolbar">
+                <div class="map-title-area">
+                    <h1 class="map-heading" id="mapHeading">
+                        Floor 1 — Ground Floor
+                    </h1>
+                    <span class="map-sub">Interactive evacuation plan</span>
+                </div>
+                <div class="zoom-controls">
+                    <button class="zoom-btn" onclick="changeZoom(0.2)" title="Zoom in">＋</button>
+                    <button class="zoom-btn" onclick="changeZoom(-0.2)" title="Zoom out">－</button>
+                    <button class="zoom-btn" onclick="resetZoom()" title="Reset">⊙</button>
+                </div>
+            </div>
+
+            <div class="svg-wrap" id="svgWrap">
+                <svg id="evMap" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 520"></svg>
+            </div>
+        </main>
+
+        <!-- DETAIL PANEL -->
+        <aside class="detail-panel">
+            <h3 class="detail-heading">Zone Detail</h3>
+            <div id="detailBody">
+                <p class="detail-hint">
+                    Click any room or zone on the map to view details.
+                </p>
+            </div>
+        </aside>
+
+    </div>
+
+    <script src="evacuation.js"></script>
+</body>
+
+</html>

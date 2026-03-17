@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SOS Alert — AERCC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="sos.css" />
+</head>
+
+<body>
+
+    <header class="topbar">
+        <a href="index.html" class="back-link">← Command</a>
+        <div class="topbar-center">
+            <span class="hotel-tag">GRAND PALACE HOTEL</span>
+            <span class="sep">·</span>
+            <span class="page-tag">SOS RESPONSE SYSTEM</span>
+        </div>
+        <div class="topbar-right">
+            <div class="clock" id="clock">--:--:--</div>
+            <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+                <svg class="sun-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2">
+                    <circle cx="12" cy="12" r="5" />
+                    <line x1="12" y1="1" x2="12" y2="3" />
+                    <line x1="12" y1="21" x2="12" y2="23" />
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                    <line x1="1" y1="12" x2="3" y2="12" />
+                    <line x1="21" y1="12" x2="23" y2="12" />
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                </svg>
+                <svg class="moon-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <div class="layout">
+
+        <!-- LEFT: TRIGGER PANEL -->
+        <section class="trigger-panel">
+            <div class="panel-intro">
+                <h1 class="panel-title">Trigger Emergency Alert</h1>
+                <p class="panel-desc">
+                    Select emergency type, confirm location, then hold
+                    the SOS button for 2 seconds to activate.
+                </p>
+            </div>
+
+            <!-- EMERGENCY TYPE -->
+            <div class="form-block">
+                <label class="field-label">Emergency type</label>
+                <div class="type-grid">
+                    <button class="type-btn active" data-type="Fire" onclick="selectType(this)"><span>🔥</span>
+                        Fire</button>
+                    <button class="type-btn" data-type="Medical" onclick="selectType(this)"><span>🏥</span>
+                        Medical</button>
+                    <button class="type-btn" data-type="Security" onclick="selectType(this)"><span>🛡️</span>
+                        Security</button>
+                    <button class="type-btn" data-type="Structural" onclick="selectType(this)"><span>⚙️</span>
+                        Structural</button>
+                </div>
+            </div>
+
+            <!-- LOCATION -->
+            <div class="form-row">
+                <div class="form-block half">
+                    <label class="field-label">Floor</label>
+                    <select id="floorSelect" class="field-select">
+                        <option value="1">Floor 1 — Ground</option>
+                        <option value="2">Floor 2</option>
+                        <option value="3">Floor 3</option>
+                        <option value="4">Floor 4</option>
+                        <option value="5">Floor 5</option>
+                        <option value="6">Floor 6</option>
+                        <option value="7">Floor 7</option>
+                        <option value="8">Floor 8 — Penthouse</option>
+                    </select>
+                </div>
+                <div class="form-block half">
+                    <label class="field-label">Room / Zone</label>
+                    <input type="text" id="roomInput" class="field-input" placeholder="e.g. 304 or Lobby" />
+                </div>
+            </div>
+
+            <!-- NOTES -->
+            <div class="form-block">
+                <label class="field-label">
+                    Situation notes <span class="opt">(optional)</span>
+                </label>
+                <textarea id="notesInput" class="field-textarea" rows="3" placeholder="Brief description…"></textarea>
+            </div>
+
+            <!-- SOS BUTTON -->
+            <div class="sos-zone">
+                <div class="sos-wrapper" id="sosWrapper">
+                    <svg class="progress-ring" viewBox="0 0 200 200">
+                        <circle class="ring-bg" cx="100" cy="100" r="88" />
+                        <circle class="ring-prog" cx="100" cy="100" r="88" id="ringProg" stroke-dasharray="553"
+                            stroke-dashoffset="553" />
+                    </svg>
+                    <button class="sos-btn" id="sosBtn">
+                        <span class="sos-word">SOS</span>
+                        <span class="sos-sub" id="sosSub">hold 2s</span>
+                    </button>
+                </div>
+                <p class="sos-hint-text" id="sosHintText">
+                    Press and hold to send emergency alert
+                </p>
+            </div>
+        </section>
+
+        <div class="layout-divider"></div>
+
+        <!-- RIGHT: ALERT FEED -->
+        <section class="feed-panel">
+            <div class="feed-head">
+                <div class="feed-title-row">
+                    <h2 class="feed-title">Live SOS Feed</h2>
+                    <span class="live-pill">
+                        <span class="live-dot"></span>LIVE
+                    </span>
+                </div>
+                <div class="feed-btns">
+                    <button class="feed-btn" onclick="clearResolved()">
+                        Clear resolved
+                    </button>
+                    <button class="feed-btn primary" onclick="exportLog()">
+                        ↓ Export
+                    </button>
+                </div>
+            </div>
+
+            <!-- STATS -->
+            <div class="stats-row">
+                <div class="stat-cell">
+                    <span class="stat-val red" id="statActive">0</span>
+                    <span class="stat-key">Active</span>
+                </div>
+                <div class="stat-sep"></div>
+                <div class="stat-cell">
+                    <span class="stat-val green" id="statResolved">0</span>
+                    <span class="stat-key">Resolved</span>
+                </div>
+                <div class="stat-sep"></div>
+                <div class="stat-cell">
+                    <span class="stat-val" id="statTotal">0</span>
+                    <span class="stat-key">Today</span>
+                </div>
+            </div>
+
+            <!-- ALERTS LIST -->
+            <div class="alerts-list" id="alertsList">
+                <div class="empty-state">
+                    <div class="empty-icon">📡</div>
+                    <p>No active SOS alerts</p>
+                    <small>System monitoring all floors</small>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- CONFIRM OVERLAY -->
+    <div class="overlay" id="overlay">
+        <div class="confirm-card">
+            <div class="confirm-glyph">🚨</div>
+            <h2 class="confirm-title">Alert Triggered</h2>
+            <p class="confirm-msg" id="confirmMsg">—</p>
+            <div class="confirm-timer">
+                Broadcasting in <strong id="cdNum">5</strong>s
+            </div>
+            <button class="confirm-cancel" onclick="cancelSOS()">
+                Cancel Alert
+            </button>
+        </div>
+    </div>
+
+    <script src="sos.js"></script>
+</body>
+
+</html>
